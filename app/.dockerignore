@@ -1,0 +1,12 @@
+.dockerignore
+*.pyc
+__pycache__/
+*.log
+.git
+.gitignore
+.env
+.vscode/
+*.md
+.pytest_cache/
+venv/
+env/

@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  checkin-system-test:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    container_name: checkin-system-test
+    
+    restart: unless-stopped
+    
+    # For Windows Docker: use host.docker.internal to access Windows resources
+    environment:
+      - PYGAME_HIDE_SUPPORT_PROMPT=1
+      - TEST_MODE=1
+      - DISPLAY_MODE=windowed
+      - PYTHONUNBUFFERED=1
+    
+    volumes:
+      - ./logs:/app/logs
+      - ./photos:/app/photos
+      - ./records:/app/records
+    
+    # Windows Docker doesn't support device passthrough like Linux
+    # So we skip the devices section
+    
+    ports:
+      - "5000:5000"  # Optional: for future web interface
+    
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"

@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  checkin-system:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: checkin-system
+    
+    # Auto-restart on failure or reboot
+    restart: always
+    
+    # Hardware passthrough
+    devices:
+      - /dev/video0:/dev/video0        # Camera (Logitech C500)
+      - /dev/bus/usb:/dev/bus/usb      # NFC Reader (ACS ACR1252U)
+      - /dev/fb0:/dev/fb0              # Framebuffer (display)
+      - /dev/input:/dev/input          # Touchscreen input
+    
+    # Privileged mode for hardware access
+    privileged: true
+    
+    # Volume mounts
+    volumes:
+      - ./logs:/app/logs               # Application logs
+      - ./photos:/app/photos           # Captured photos
+      - ./records:/app/records         # Attendance records
+      - /run/dbus:/run/dbus            # D-Bus for hardware access
+    
+    # Environment variables
+    environment:
+      - PYGAME_HIDE_SUPPORT_PROMPT=1
+      - SDL_VIDEODRIVER=fbcon
+      - SDL_FBDEV=/dev/fb0
+      - PYTHONUNBUFFERED=1
+    
+    # Resource limits (optional)
+    # cpu_shares: 1024
+    # mem_limit: 512m
+    
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+    
+    # Network (optional: use host network for better performance)
+    network_mode: host
+
+# Optional: named volume for persistent storage
+volumes:
+  logs:
+  photos:
+  records:

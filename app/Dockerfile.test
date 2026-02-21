@@ -1,0 +1,70 @@
+# Windows/Test-compatible Docker image
+# Includes X11 support for Pygame display on Windows
+FROM python:3.11-slim-bookworm
+
+ENV PYTHONUNBUFFERED=1 \
+    PYGAME_HIDE_SUPPORT_PROMPT=1 \
+    TEST_MODE=1
+
+# Install system dependencies (lighter weight for Windows)
+RUN apt-get update && apt-get install -y \
+    libopencv-dev \
+    python3-opencv \
+    libsdl2-dev \
+    libsdl2-image-dev \
+    libsdl2-mixer-dev \
+    libsdl2-ttf-dev \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy requirements
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy test app (with simulation support)
+COPY app.test.py app.py
+
+# Create directories
+RUN mkdir -p /app/logs /app/photos /app/records /app/assets
+
+# Create a test startup script
+RUN cat > /app/start-test.sh <<'EOF'
+#!/bin/bash
+set -e
+
+echo "================================"
+echo "Attendance System - TEST MODE"
+echo "================================"
+echo "$(date)"
+echo ""
+echo "Environment:"
+echo "  TEST_MODE=${TEST_MODE:-0}"
+echo "  DISPLAY_MODE=${DISPLAY_MODE:-windowed}"
+echo ""
+
+echo "Checking Python modules..."
+python3 -c "import cv2, pygame, nfc; print('✓ All modules imported')"
+
+echo ""
+echo "Starting test application..."
+echo "This will run with SIMULATED hardware."
+echo "Watch for:"
+echo "  - Pygame window with UI"
+echo "  - Fake NFC card reads"
+echo "  - Generated camera frames"
+echo "  - Logs in ./logs/"
+echo ""
+
+exec python3 /app/app.py
+EOF
+chmod +x /app/start-test.sh
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python3 -c "import cv2, pygame; print('OK')" || exit 1
+
+CMD ["/app/start-test.sh"]
