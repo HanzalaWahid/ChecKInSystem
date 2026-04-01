@@ -1,0 +1,6 @@
+pygame==2.5.2
+opencv-python==4.9.0.80
+nfcpy==1.0.4
+Pillow==10.1.0
+pyserial==3.5
+Flask==3.0.2
